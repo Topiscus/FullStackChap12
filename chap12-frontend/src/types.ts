@@ -45,6 +45,7 @@ export interface UserProfile extends ProfileUser {
 
 export interface PostList {
   data: Post[];
+  categories: Category[];
   meta: {
     total: number;
     page: number;

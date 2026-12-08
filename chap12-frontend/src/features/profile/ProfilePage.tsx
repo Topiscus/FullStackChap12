@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { postsApi, usersApi } from '../../api/endpoints';
 import { useAppDispatch } from '../../store/hooks';
 import { updateUserDetails } from '../auth/authSlice';
-import type { UserProfile } from '../../types';
+import type { Category, UserProfile } from '../../types';
 import './ProfilePage.css';
 
 type ProfileForm = {
@@ -46,6 +46,112 @@ function ProfileAvatar({ username, avatar }: { username: string; avatar: string 
     <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">
       {getInitials(username)}
     </span>
+  );
+}
+
+function PostTagsEditor({
+  postId,
+  categories,
+  onCategoriesChange,
+}: {
+  postId: number;
+  categories: Category[];
+  onCategoriesChange: (categories: Category[]) => void;
+}) {
+  const [input, setInput] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function addTags(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const newNames = Array.from(new Map(
+      input.split(',')
+        .map((name) => name.trim())
+        .filter((name) => name && !categories.some(
+          (category) => category.name.toLocaleLowerCase() === name.toLocaleLowerCase()
+        ))
+        .map((name) => [name.toLocaleLowerCase(), name] as const)
+    ).values());
+
+    if (newNames.length === 0) {
+      setInput('');
+      return;
+    }
+    if (newNames.some((name) => name.length > 100)) {
+      setError('Tags must be 100 characters or fewer.');
+      return;
+    }
+    if (categories.length + newNames.length > 10) {
+      setError('A story can have no more than 10 tags.');
+      return;
+    }
+
+    setIsSaving(true);
+    setError(null);
+    try {
+      const updated = await postsApi.addCategories(String(postId), newNames);
+      onCategoriesChange(updated.categories ?? []);
+      setInput('');
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error ? requestError.message : 'Could not add tags.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function removeTag(categoryName: string) {
+    setIsSaving(true);
+    setError(null);
+    try {
+      const updated = await postsApi.removeCategory(String(postId), categoryName);
+      onCategoriesChange(updated.categories ?? []);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error ? requestError.message : 'Could not remove this tag.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <div className="profile-tag-editor">
+      <div className="profile-post-tags">
+        {categories.length
+          ? categories.map((category) => (
+            <span className="profile-tag-chip" key={category.id}>
+              {category.name}
+              <button
+                type="button"
+                aria-label={`Remove ${category.name} tag`}
+                disabled={isSaving}
+                onClick={() => removeTag(category.name)}
+              >
+                ×
+              </button>
+            </span>
+          ))
+          : <span className="profile-no-tags">No tags yet</span>}
+      </div>
+      <form className="profile-tag-add" onSubmit={addTags}>
+        <input
+          aria-label="Add tags"
+          value={input}
+          maxLength={500}
+          placeholder="Add tags, separated by commas"
+          onChange={(event) => {
+            setInput(event.target.value);
+            setError(null);
+          }}
+        />
+        <button type="submit" disabled={isSaving || !input.trim()}>
+          {isSaving ? 'Saving...' : 'Add'}
+        </button>
+      </form>
+      {error && <p className="profile-tag-error" role="alert">{error}</p>}
+    </div>
   );
 }
 
@@ -102,6 +208,17 @@ export function ProfilePage() {
     setIsLoading(true);
     setLoadError(null);
     setReloadKey((key) => key + 1);
+  }
+
+  function updatePostCategories(postId: number, categories: Category[]) {
+    setProfile((current) => current
+      ? {
+        ...current,
+        posts: current.posts.map((post) => post.id === postId
+          ? { ...post, categories }
+          : post),
+      }
+      : current);
   }
 
   function startEditing() {
@@ -341,13 +458,17 @@ export function ProfilePage() {
                       <span className={post.published ? 'post-status published' : 'post-status draft'}>
                         {post.published ? 'Published' : 'Draft'}
                       </span>
-                      {post.categories?.map((category) => (
-                        <span className="post-category" key={category.id}>{category.name}</span>
-                      ))}
                     </div>
                     <h3>{post.title}</h3>
                     <p>{post.summary || post.content?.slice(0, 180) || 'No story preview yet.'}</p>
                     <small>Updated {formatDate(post.updatedAt ?? post.createdAt)}</small>
+                    <PostTagsEditor
+                      postId={post.id}
+                      categories={post.categories ?? []}
+                      onCategoriesChange={(categories) =>
+                        updatePostCategories(post.id, categories)
+                      }
+                    />
                     {!post.published && (
                       <div className="profile-post-actions">
                         <button

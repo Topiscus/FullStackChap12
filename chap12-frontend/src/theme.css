@@ -174,8 +174,8 @@ body,
   background: #405343;
 }
 
-.browse-page .story-art > span:first-child,
-.browse-page .detail-art > span:first-child {
+.browse-page .story-art-labels span,
+.browse-page .detail-art-labels span {
   border-color: rgba(215, 224, 214, 0.18);
   color: #d8e0d7;
   background: rgba(31, 38, 32, 0.82);
@@ -250,7 +250,8 @@ body,
 
 .profile-page .profile-meta,
 .profile-page .profile-post-card small,
-.profile-page .profile-form-note {
+.profile-page .profile-form-note,
+.profile-page .profile-no-tags {
   color: var(--quiet);
 }
 
@@ -298,6 +299,36 @@ body,
   background: #2c332d;
 }
 
+.profile-page .profile-tag-chip {
+  border-color: #425044;
+  color: #c6d3c4;
+  background: #2b362d;
+}
+
+.profile-page .profile-tag-chip button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.profile-page .profile-tag-add input {
+  border-color: #3a433b;
+  color: var(--text);
+  background: #1a1f1b;
+}
+
+.profile-page .profile-tag-add input::placeholder {
+  color: #778177;
+}
+
+.profile-page .profile-tag-add > button {
+  border-color: #465047;
+  color: #d2d9d0;
+  background: #252b26;
+}
+
+.profile-page .profile-tag-error {
+  color: #e6aaa1;
+}
+
 .profile-page .profile-feedback {
   color: #c8d8c6;
   background: #29372b;
@@ -324,6 +355,31 @@ body,
 
 .compose-page .compose-note {
   color: var(--quiet);
+}
+
+.compose-page .compose-optional,
+.compose-page .compose-tag-help {
+  color: var(--quiet);
+}
+
+.compose-page .compose-tag-entry > button {
+  border-color: #465047;
+  color: #d2d9d0;
+  background: #252b26;
+}
+
+.compose-page .compose-tag-list .compose-tag {
+  border-color: #425044;
+  color: #c6d3c4;
+  background: #2b362d;
+}
+
+.compose-page .compose-tag button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.compose-page .compose-tag-error {
+  color: #e6aaa1;
 }
 
 .compose-page .compose-actions {

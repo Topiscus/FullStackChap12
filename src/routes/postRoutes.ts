@@ -5,6 +5,11 @@ import { authenticate } from "../middleware/authenticate.js";
 
 const router = Router();
 
+function isStringArray(value: unknown): value is string[] {
+    return Array.isArray(value)
+        && value.every((item: unknown) => typeof item === "string");
+}
+
 async function requirePostOwnershipOrAdmin(req: Request, res: Response) {
     const post = await prisma.post.findUnique({
         where: { id: Number(req.params.id) },
@@ -33,6 +38,13 @@ router.get("/api/v1/posts", async (req: Request, res: Response) => {
         where.OR = [
         { title: { contains: String(search), mode: "insensitive" } },
         { content: { contains: String(search), mode: "insensitive" } },
+        {
+            categories: {
+                some: {
+                    name: { contains: String(search), mode: "insensitive" },
+                },
+            },
+        },
         ];
     }
     if (category) {
@@ -41,7 +53,7 @@ router.get("/api/v1/posts", async (req: Request, res: Response) => {
     const pageNum = Math.max(1, Number(page) || 1);
     const pageSize = Math.max(1, Number(limit) || 10);
     
-    const [posts, total] = await Promise.all([
+    const [posts, total, categories] = await Promise.all([
         prisma.post.findMany({
             where,
             skip: (pageNum - 1) * pageSize,
@@ -49,13 +61,20 @@ router.get("/api/v1/posts", async (req: Request, res: Response) => {
             orderBy: { createdAt: "desc" },
             include: {
                 author: { select: { id: true, username: true } },
+                categories: { select: { id: true, name: true } },
             },
         }),
         prisma.post.count({ where }),
+        prisma.category.findMany({
+            where: { posts: { some: { published: true } } },
+            select: { id: true, name: true },
+            orderBy: { name: "asc" },
+        }),
     ]);
 
     res.status(200).json({
         data: posts,
+        categories,
         meta: { total, page: pageNum, totalPages: Math.ceil(total / pageSize) },
     });
 });
@@ -91,16 +110,43 @@ router.get("/api/v1/users/:id/posts",
 // POST create a new post for a user
 router.post("/api/v1/posts", authenticate, async (req: Request, res: Response) => {
     const { title, content, summary } = req.body;
+    const rawCategoryNames: unknown = req.body.categoryNames;
+    if (rawCategoryNames !== undefined && !isStringArray(rawCategoryNames)) {
+        res.status(400).json({
+            error: "categoryNames must be an array of strings",
+        });
+        return;
+    }
+
+    const categoryNames = isStringArray(rawCategoryNames)
+        ? Array.from(new Set(rawCategoryNames.map((name) => name.trim()).filter(Boolean)))
+        : [];
+    if (categoryNames.length > 10 || categoryNames.some((name) => name.length > 100)) {
+        res.status(400).json({
+            error: "Provide at most 10 tags, each no longer than 100 characters",
+        });
+        return;
+    }
+
     const post = await prisma.post.create({
         data: {
         title,
         content,
         summary,
         author: { connect: { id: req.user!.id } },
+        categories: {
+            connectOrCreate: categoryNames.map((name) => ({
+                where: { name },
+                create: { name },
+            })),
+        },
         },
         include: {
         author: {
         select: { id: true, username: true },
+        },
+        categories: {
+            select: { id: true, name: true },
         },
         },
     });

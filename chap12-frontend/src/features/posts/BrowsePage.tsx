@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Post } from '../../types';
+import type { Category, Post } from '../../types';
 import { postsApi } from '../../api/endpoints';
 import './BrowsePage.css';
 
-const categories = ['All stories', 'TypeScript'];
+const allStoriesCategory = 'All stories';
 const pageSize = 6;
 
 function getReadTime(content: string | null): string {
@@ -26,9 +26,10 @@ function getColor(postId: number): string {
 
 export function BrowsePage() {
   const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('All stories');
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -44,12 +45,13 @@ export function BrowsePage() {
       postsApi.getAll({
         search: query.trim() || undefined,
         published: true,
-        category: activeCategory === 'All stories' ? undefined : activeCategory,
+        category: activeCategory ?? undefined,
         page,
         limit: pageSize,
       }).then((result) => {
         if (!active) return;
         setPosts(result.data);
+        setCategories(result.categories);
         setTotal(result.meta.total);
         setTotalPages(Math.max(1, result.meta.totalPages));
       }).catch((requestError: unknown) => {
@@ -76,7 +78,7 @@ export function BrowsePage() {
     setSelectedPost(null);
   }
 
-  function updateCategory(category: string) {
+  function updateCategory(category: string | null) {
     setActiveCategory(category);
     setPage(1);
     setSelectedPost(null);
@@ -104,12 +106,19 @@ export function BrowsePage() {
             <span aria-hidden="true">←</span> All stories
           </button>
           <div className={`detail-art art-${getColor(selectedPost.id)}`}>
-            <span>{activeCategory === 'All stories' ? 'Story' : activeCategory}</span>
+            <div className="detail-art-labels">
+              {selectedPost.categories?.length
+                ? selectedPost.categories.map((category) => (
+                  <span key={category.id}>{category.name}</span>
+                ))
+                : <span>Uncategorized</span>}
+            </div>
             <span className="detail-art-mark" aria-hidden="true">✳</span>
           </div>
           <div className="detail-copy">
             <p className="story-category">
-              {activeCategory === 'All stories' ? 'STORY' : activeCategory}
+              {selectedPost.categories?.map((category) => category.name).join(' · ')
+                || 'UNCATEGORIZED'}
             </p>
             <h2>{selectedPost.title}</h2>
             <div className="story-byline">
@@ -137,22 +146,29 @@ export function BrowsePage() {
               <span className="visually-hidden">Search stories</span>
               <input
                 type="search"
-                placeholder="Search stories, topics, or authors..."
+                placeholder="Search titles, text, or tags..."
                 value={query}
                 onChange={(event) => updateQuery(event.target.value)}
               />
               <kbd>⌘ K</kbd>
             </label>
             <div className="category-list" aria-label="Filter by topic">
-              {categories.map((category) => (
+              {[
+                { id: 'all', label: allStoriesCategory, value: null },
+                ...categories.map((category) => ({
+                  id: String(category.id),
+                  label: category.name,
+                  value: category.name,
+                })),
+              ].map((category) => (
                 <button
-                  className={activeCategory === category ? 'category-chip active' : 'category-chip'}
-                  key={category}
+                  className={activeCategory === category.value ? 'category-chip active' : 'category-chip'}
+                  key={category.id}
                   type="button"
-                  aria-pressed={activeCategory === category}
-                  onClick={() => updateCategory(category)}
+                  aria-pressed={activeCategory === category.value}
+                  onClick={() => updateCategory(category.value)}
                 >
-                  {category}
+                  {category.label}
                 </button>
               ))}
             </div>
@@ -189,7 +205,13 @@ export function BrowsePage() {
                     onClick={() => setSelectedPost(post)}
                   >
                     <div className={`story-art art-${color}`}>
-                      <span>Story</span>
+                      <div className="story-art-labels">
+                        {post.categories?.length
+                          ? post.categories.map((category) => (
+                            <span key={category.id}>{category.name}</span>
+                          ))
+                          : <span>Uncategorized</span>}
+                      </div>
                       <span className="story-art-mark" aria-hidden="true">✳</span>
                     </div>
                     <div className="story-card-copy">
@@ -217,12 +239,12 @@ export function BrowsePage() {
               <span aria-hidden="true">⌕</span>
               <h3>No stories found</h3>
               <p>Try a different search or choose another topic.</p>
-              {(query || activeCategory !== 'All stories') && (
+              {(query || activeCategory !== null) && (
                 <button
                   type="button"
                   onClick={() => {
                     updateQuery('');
-                    updateCategory('All stories');
+                    updateCategory(null);
                   }}
                 >
                   Clear filters

@@ -48,12 +48,22 @@ export const postsApi = {
     );
   },
   getById: (id: string) => apiClient<Post>(`/v1/posts/${id}`),
-  create: (data: { title: string; content: string }) =>
+  create: (data: { title: string; content: string; categoryNames?: string[] }) =>
     apiClient<Post>('/v1/posts', { method: 'POST', body: data }),
   update: (id: string, data: { title?: string; content?: string }) =>
     apiClient<Post>(`/v1/posts/${id}`, { method: 'PUT', body: data }),
   publish: (id: string) =>
     apiClient<Post>(`/v1/posts/${id}/publish`, { method: 'PATCH' }),
+  addCategories: (id: string, categoryNames: string[]) =>
+    apiClient<Post>(`/v1/posts/${id}/categories/add`, {
+      method: 'PATCH',
+      body: { categoryNames },
+    }),
+  removeCategory: (id: string, categoryName: string) =>
+    apiClient<Post>(`/v1/posts/${id}/categories/remove`, {
+      method: 'PATCH',
+      body: { categoryName },
+    }),
   delete: (id: string) => apiClient<void>(`/v1/posts/${id}`, { method: 'DELETE' }),
 };
 
