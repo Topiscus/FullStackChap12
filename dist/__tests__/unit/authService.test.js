@@ -19,6 +19,7 @@ import { registerUser, loginUser } from '../../services/authService.js';
 describe('Auth Service', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        prismaMock.$transaction.mockImplementation((callback) => callback(prismaMock));
     });
     it('hashes the password and creates user with tokens', async () => {
         prismaMock.user.create.mockResolvedValue({
