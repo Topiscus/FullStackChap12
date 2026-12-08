@@ -152,7 +152,7 @@ Tai suoraan samalla npx-komennolla:
 npx dotenv -e .env.test -- npx vitest run src/__tests__/integration
 ```
 
-Huom: Integraatiotestit käyttävät `.env.test`-tiedoston `DATABASE_URL`-arvoa ja tarvitsevat toimivan PostgreSQL-palvelun sekä luodun testitietokannan.
+Huom: Integraatiotestit käyttävät `.env.test`-tiedoston `DATABASE_URL`-arvoa ja tarvitsevat toimivan PostgreSQL-palvelun sekä luodun testitietokannan. Testien alustus kieltäytyy suorittamasta tyhjennystä, jos tietokanta vastaa projektin `.env`-tiedostossa määritettyä sovellustietokantaa.
 
 ## 8) Build ja tuotantotyyppinen käynnistys
 
