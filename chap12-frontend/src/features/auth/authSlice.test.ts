@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import authReducer, { clearError } from './authSlice';
+import authReducer, { clearError, updateUserDetails } from './authSlice';
 
 describe('auth reducer', () => {
   const initialState = {
@@ -39,5 +39,24 @@ describe('auth reducer', () => {
 
     expect(state.isAuthenticated).toBe(false);
     expect(state.user).toBeNull();
+  });
+
+  it('should update the signed-in user details', () => {
+    const loggedInState = {
+      ...initialState,
+      isAuthenticated: true,
+      user: { id: 1, username: 'Old name', email: 'old@test.com', role: 'USER' },
+    };
+    const state = authReducer(
+      loggedInState,
+      updateUserDetails({ username: 'New name', email: 'new@test.com' })
+    );
+
+    expect(state.user).toEqual({
+      id: 1,
+      username: 'New name',
+      email: 'new@test.com',
+      role: 'USER',
+    });
   });
 });

@@ -44,7 +44,7 @@ export function PostsPage() {
           <Link to={`/posts/${post.id}`}>
             <h2>{post.title}</h2>
           </Link>
-          <p>{post.content.slice(0, 150)}...</p>
+          <p>{(post.summary || post.content?.slice(0, 150) || '')}...</p>
           <button onClick={() => handleDelete(post.id)}>Delete</button>
         </article>
       ))}

@@ -1,0 +1,363 @@
+:root {
+  color-scheme: dark;
+  --canvas: #181c19;
+  --surface: #202521;
+  --surface-raised: #252b26;
+  --line: #353d36;
+  --text: #e2e6df;
+  --muted: #a4aca3;
+  --quiet: #838d84;
+  --accent: #90a18e;
+  --accent-deep: #526854;
+  --accent-soft: #2b362d;
+}
+
+body,
+#root {
+  color: var(--text);
+  background: var(--canvas);
+}
+
+#root {
+  border-color: var(--line);
+}
+
+#root .site-header {
+  border-color: var(--line);
+  background: #1b201c;
+}
+
+.site-brand {
+  text-decoration: none;
+}
+
+.site-brand-mark {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #48564a;
+  color: var(--accent);
+  background: #232a24;
+  font-size: 19px;
+}
+
+.site-nav a,
+.site-profile {
+  color: var(--muted);
+}
+
+.site-nav a.site-nav-active,
+.site-nav a:hover,
+.site-profile:hover {
+  color: var(--text);
+}
+
+.site-signin {
+  border-color: #414a42;
+  color: #d7ddd5;
+  background: #252b26;
+}
+
+.site-signin:hover {
+  border-color: #626f63;
+  background: #2b322c;
+}
+
+.site-join {
+  border-color: var(--accent-deep);
+  color: #e3e9e1;
+  background: #405343;
+}
+
+.browse-page,
+.profile-page,
+.compose-page,
+.auth-page {
+  color: var(--text);
+  background: var(--canvas);
+}
+
+.browse-page .browse-intro h1,
+.browse-page .stories-heading h2,
+.browse-page .story-card h3,
+.browse-page .detail-copy h2,
+.profile-page .profile-identity h1,
+.profile-page .profile-section-heading h2,
+.profile-page .profile-post-card h3,
+.profile-page .profile-empty h3,
+.profile-page .profile-message h1,
+.compose-page .compose-heading h1,
+.auth-page .auth-card h1 {
+  color: var(--text);
+}
+
+.browse-page .browse-eyebrow,
+.profile-page .profile-eyebrow,
+.compose-page .compose-eyebrow,
+.auth-page .auth-eyebrow,
+.browse-page .story-category {
+  color: #99a995;
+}
+
+.browse-page .browse-subtitle,
+.browse-page .story-summary,
+.browse-page .detail-copy > p:not(.story-category),
+.browse-page .stories-heading > span,
+.profile-page .profile-bio,
+.profile-page .profile-empty p,
+.profile-page .profile-message p,
+.compose-page .compose-heading > p:last-child,
+.auth-page .auth-description,
+.auth-page .auth-switch {
+  color: var(--muted);
+}
+
+.browse-page .browse-tools,
+.browse-page .story-card,
+.browse-page .no-stories,
+.profile-page .profile-hero,
+.profile-page .profile-edit-panel,
+.profile-page .profile-post-card,
+.profile-page .profile-empty,
+.profile-page .profile-message,
+.compose-page .compose-form,
+.auth-page .auth-card {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.browse-page .story-search,
+.profile-page .profile-form input,
+.profile-page .profile-form textarea,
+.compose-page .compose-field input,
+.compose-page .compose-field textarea,
+.auth-page .auth-field input {
+  border-color: #3a433b;
+  color: var(--text);
+  background: #1a1f1b;
+}
+
+.browse-page .story-search input,
+.profile-page .profile-form input,
+.profile-page .profile-form textarea,
+.compose-page .compose-field input,
+.compose-page .compose-field textarea,
+.auth-page .auth-field input {
+  color: var(--text);
+}
+
+.browse-page .story-search input::placeholder,
+.profile-page .profile-form input::placeholder,
+.profile-page .profile-form textarea::placeholder,
+.compose-page .compose-field input::placeholder,
+.compose-page .compose-field textarea::placeholder,
+.auth-page .auth-field input::placeholder {
+  color: #778177;
+}
+
+.browse-page .story-search kbd {
+  border-color: #3a433b;
+  color: var(--quiet);
+  background: #252b26;
+}
+
+.browse-page .category-chip,
+.profile-page .profile-filter {
+  color: #b6beb5;
+  background: #292f2a;
+}
+
+.browse-page .category-chip.active,
+.profile-page .profile-filter.active {
+  border-color: var(--accent-deep);
+  color: #e5ebe3;
+  background: #405343;
+}
+
+.browse-page .story-art > span:first-child,
+.browse-page .detail-art > span:first-child {
+  border-color: rgba(215, 224, 214, 0.18);
+  color: #d8e0d7;
+  background: rgba(31, 38, 32, 0.82);
+}
+
+.browse-page .art-lavender {
+  background: linear-gradient(135deg, #45444b, #39443d);
+}
+
+.browse-page .art-peach {
+  background: linear-gradient(135deg, #52443c, #494039);
+}
+
+.browse-page .art-mint {
+  background: linear-gradient(135deg, #35463c, #34443b);
+}
+
+.browse-page .art-blue {
+  background: linear-gradient(135deg, #39444a, #3b4943);
+}
+
+.browse-page .author-avatar {
+  color: #d3ddd2;
+}
+
+.browse-page .avatar-lavender {
+  background: #45434c;
+}
+
+.browse-page .avatar-peach {
+  background: #51443c;
+}
+
+.browse-page .avatar-mint {
+  background: #35463b;
+}
+
+.browse-page .avatar-blue {
+  background: #39464a;
+}
+
+.browse-page .story-byline strong {
+  color: #d1d8d0;
+}
+
+.browse-page .story-byline small,
+.browse-page .no-stories p,
+.browse-page .browse-status,
+.browse-page .site-footer {
+  color: var(--quiet);
+}
+
+.browse-page .no-stories button,
+.browse-page .pagination button {
+  border-color: #465247;
+  color: #c3d0c1;
+  background: #252d26;
+}
+
+.browse-page .site-footer {
+  border-color: var(--line);
+}
+
+.browse-page .site-footer span:first-child {
+  color: var(--accent);
+}
+
+.profile-page .profile-avatar-fallback {
+  color: #cfdbcd;
+  background: #354339;
+}
+
+.profile-page .profile-meta,
+.profile-page .profile-post-card small,
+.profile-page .profile-form-note {
+  color: var(--quiet);
+}
+
+.profile-page .profile-section-heading h2 span {
+  color: var(--quiet);
+}
+
+.profile-page .profile-form label,
+.profile-page .profile-edit-button,
+.profile-page .profile-cancel-button {
+  color: #d2d9d0;
+}
+
+.profile-page .profile-edit-button,
+.profile-page .profile-cancel-button {
+  border-color: #465047;
+  background: #252b26;
+}
+
+.profile-page .profile-save-button,
+.profile-page .profile-message button,
+.profile-page .profile-create-link,
+.profile-page .profile-publish-button {
+  border-color: var(--accent-deep);
+  color: #e5ebe3;
+  background: #405343;
+}
+
+.profile-page .profile-publish-button:hover:not(:disabled) {
+  background: #4a604c;
+}
+
+.profile-page .post-status.published {
+  color: #b7cfb6;
+  background: #2b3b2d;
+}
+
+.profile-page .post-status.draft {
+  color: #d1bb94;
+  background: #3b3327;
+}
+
+.profile-page .post-category {
+  color: #bbc4ba;
+  background: #2c332d;
+}
+
+.profile-page .profile-feedback {
+  color: #c8d8c6;
+  background: #29372b;
+}
+
+.profile-page .profile-error,
+.compose-page .compose-error {
+  border-color: #573b37;
+  color: #e6aaa1;
+  background: #302321;
+}
+
+.compose-page .compose-back {
+  color: #aeb9ad;
+}
+
+.compose-page .compose-back:hover {
+  color: #dce5d9;
+}
+
+.compose-page .compose-field {
+  color: #d2d9d0;
+}
+
+.compose-page .compose-note {
+  color: var(--quiet);
+}
+
+.compose-page .compose-actions {
+  border-color: #353d36;
+}
+
+.compose-page .compose-cancel {
+  border-color: #465047;
+  color: #d2d9d0;
+  background: #252b26;
+}
+
+.compose-page .compose-submit,
+.auth-page .auth-submit {
+  border-color: var(--accent-deep);
+  color: #e5ebe3;
+  background: #405343;
+}
+
+.compose-page .compose-submit:hover:not(:disabled),
+.auth-page .auth-submit:hover:not(:disabled) {
+  background: #4a604c;
+}
+
+.auth-page .auth-field {
+  color: #d2d9d0;
+}
+
+.auth-page .auth-switch a {
+  color: #b9c9b5;
+}
+
+.auth-page .auth-error {
+  border-color: #573b37;
+  color: #e6aaa1;
+  background: #302321;
+}

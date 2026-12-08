@@ -2,6 +2,7 @@ import { useActionState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { register } from './authSlice';
 import { useNavigate, Link } from 'react-router';
+import './auth.css';
 
 export function RegisterPage() {
   const dispatch = useAppDispatch();
@@ -26,18 +27,51 @@ export function RegisterPage() {
   );
 
   return (
-    <form action={submitAction}>
-      <h1>Register</h1>
-      {error && <p className="error">{error}</p>}
-      <input name="username" type="text" placeholder="Username" required />
-      <input name="email" type="email" placeholder="Email" required />
-      <input name="password" type="password" placeholder="Password" required />
-      <button type="submit" disabled={isPending}>
-        {isPending ? 'Registering...' : 'Register'}
-      </button>
-      <p>
-        Already have an account? <Link to="/login">Log In</Link>
-      </p>
-    </form>
+    <main className="auth-page">
+      <section className="auth-card">
+        <p className="auth-eyebrow">MAKE YOURSELF AT HOME</p>
+        <h1>Join the conversation.</h1>
+        <p className="auth-description">Create an account and find your next good read.</p>
+        <form action={submitAction}>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <label className="auth-field">
+            Username
+            <input
+              name="username"
+              type="text"
+              placeholder="How should we call you?"
+              autoComplete="username"
+              required
+            />
+          </label>
+          <label className="auth-field">
+            Email address
+            <input
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
+          </label>
+          <label className="auth-field">
+            Password
+            <input
+              name="password"
+              type="password"
+              placeholder="Create a password"
+              autoComplete="new-password"
+              required
+            />
+          </label>
+          <button className="auth-submit" type="submit" disabled={isPending}>
+            {isPending ? 'Creating account...' : 'Create account'}
+          </button>
+        </form>
+        <p className="auth-switch">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </p>
+      </section>
+    </main>
   );
 }

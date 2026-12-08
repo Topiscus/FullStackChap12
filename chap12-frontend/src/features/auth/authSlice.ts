@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { authApi, usersApi } from '../../api/endpoints';
 import { setAccessToken } from '../../api/token';
 import type { User } from '../../types';
@@ -80,6 +80,15 @@ const authSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
+    updateUserDetails: (
+      state,
+      action: PayloadAction<Pick<User, 'username' | 'email'>>
+    ) => {
+      if (state.user) {
+        state.user.username = action.payload.username;
+        state.user.email = action.payload.email;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -117,5 +126,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearError } = authSlice.actions;
+export const { clearError, updateUserDetails } = authSlice.actions;
 export default authSlice.reducer;

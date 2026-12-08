@@ -1,5 +1,12 @@
 import { apiClient } from './client';
-import type { User, Post, LoginResponse, PostList } from '../types';
+import type {
+  User,
+  Post,
+  LoginResponse,
+  PostList,
+  ProfileUser,
+  UserProfile,
+} from '../types';
 
 export const authApi = {
   login: (email: string, password: string) =>
@@ -20,16 +27,43 @@ export const authApi = {
 };
 
 export const postsApi = {
-  getAll: () => apiClient<PostList>('/v1/posts'),
+  getAll: (filters: {
+    search?: string;
+    published?: boolean;
+    category?: string;
+    page?: number;
+    limit?: number;
+  } = {}) => {
+    const query = new URLSearchParams();
+    if (filters.search) query.set('search', filters.search);
+    if (filters.published !== undefined) {
+      query.set('published', String(filters.published));
+    }
+    if (filters.category) query.set('category', filters.category);
+    if (filters.page !== undefined) query.set('page', String(filters.page));
+    if (filters.limit !== undefined) query.set('limit', String(filters.limit));
+    const queryString = query.toString();
+    return apiClient<PostList>(
+      `/v1/posts${queryString ? `?${queryString}` : ''}`
+    );
+  },
   getById: (id: string) => apiClient<Post>(`/v1/posts/${id}`),
   create: (data: { title: string; content: string }) =>
     apiClient<Post>('/v1/posts', { method: 'POST', body: data }),
   update: (id: string, data: { title?: string; content?: string }) =>
     apiClient<Post>(`/v1/posts/${id}`, { method: 'PUT', body: data }),
+  publish: (id: string) =>
+    apiClient<Post>(`/v1/posts/${id}/publish`, { method: 'PATCH' }),
   delete: (id: string) => apiClient<void>(`/v1/posts/${id}`, { method: 'DELETE' }),
 };
 
 export const usersApi = {
-  getProfile: () => apiClient<User>('/v1/users/me'),
+  getProfile: () => apiClient<UserProfile>('/v1/users/me'),
+  updateProfile: (data: {
+    username: string;
+    email: string;
+    bio: string;
+    avatar: string | null;
+  }) => apiClient<ProfileUser>('/v1/users/me', { method: 'PUT', body: data }),
   getAll: () => apiClient<User[]>('/v1/users'),
 };
